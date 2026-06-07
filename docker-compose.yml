@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=pass
+      - MYSQL_DATABASE=app
+    ports:
+      - "3306:3306"
+
+  gate-simulator:
+    image: node:18-alpine
+    working_dir: /app
+    volumes:
+      - ./gate-simulator:/app
+    command: npm start
+    ports:
+      - "9999:9999"
+
+  aqa-shop:
+    image: eclipse-temurin:11-jre-alpine
+    working_dir: /app
+    volumes:
+      - ./aqa-shop.jar:/app/aqa-shop.jar
+      - ./application.properties:/app/application.properties
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/app
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=pass
+    command: java -jar aqa-shop.jar
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+      - gate-simulator
